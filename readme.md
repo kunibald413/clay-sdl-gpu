@@ -1,0 +1,29 @@
+# nuklear-sdl-gpu
+
+single-header backend and demo for [clay](https://github.com/nicbarker/clay) using the [SDL3 GPU API](https://wiki.libsdl.org/SDL3/CategoryGPU).
+
+## build & run
+
+
+## overview
+
+- `src/clay_sdl_gpu.h` backend (`#define CLAY_SDL_GPU_IMPLEMENTATION`)
+- `src/main.c` demo
+
+## shader
+
+prebuilt `shadercross` binaries here: [nightly builds](https://nightly.link/libsdl-org/SDL_shadercross/workflows/main/main) or [GitHub Actions artifacts](https://github.com/libsdl-org/SDL_shadercross/actions).
+
+compile:
+
+```bash
+cd shaders
+./compile_shaders.sh
+```
+
+## credits
+
+- [clay](https://github.com/nicbarker/clay)
+- [SDL](https://github.com/libsdl-org/SDL)
+- [SDL_gpu_examples](https://github.com/TheSpydog/SDL_gpu_examples)
+- [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
