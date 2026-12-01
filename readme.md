@@ -1,9 +1,16 @@
-# nuklear-sdl-gpu
+# clay-sdl-gpu
 
 single-header backend and demo for [clay](https://github.com/nicbarker/clay) using the [SDL3 GPU API](https://wiki.libsdl.org/SDL3/CategoryGPU).
 
 ## build & run
 
+tested on Windows using the **MSYS2 UCRT64** terminal:
+
+```bash
+git clone --recurse-submodules https://github.com/kunibald413/clay-sdl-gpu
+cd clay-sdl-gpu
+./run.sh   # build & run
+```
 
 ## overview
 
@@ -27,3 +34,4 @@ cd shaders
 - [SDL](https://github.com/libsdl-org/SDL)
 - [SDL_gpu_examples](https://github.com/TheSpydog/SDL_gpu_examples)
 - [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
+- [stb](https://github.com/nothings/stb)
