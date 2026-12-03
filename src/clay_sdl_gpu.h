@@ -25,8 +25,15 @@ typedef struct clay_sdl_font {
     void *baked_chars;     // stbtt_bakedchar[96] (ASCII 32..127)
 } clay_sdl_font;
 
-// Initialize pipeline, buffers, and 1024x1024 font atlas
+// Default init: uses embedded shaders from pakced header automatically
 bool clay_sdl_gpu_init(
+    SDL_Window *win,
+    SDL_GPUDevice *device,
+    SDL_GPUTextureFormat color_format,
+    Uint32 max_quads);
+
+// Custom init: pass your own shaders (e.g., loaded from disk for hot-reloading)
+bool clay_sdl_gpu_init_with_shaders(
     SDL_Window *win,
     SDL_GPUDevice *device,
     SDL_GPUTextureFormat color_format,
@@ -63,6 +70,9 @@ void clay_sdl_gpu_shutdown(void);
 
 #include <stdlib.h>
 #include <string.h>
+
+#include "clay_sdl_gpu_shaders.h"
+
 
 #ifndef STB_TRUETYPE_IMPLEMENTATION
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -244,7 +254,35 @@ static void clay_gpu_push_quad(
     clay_gpu_push_batch(tex, scissor, has_scissor, base_i, GPU_IDXS_PER_QUAD);
 }
 
+
 bool clay_sdl_gpu_init(
+    SDL_Window *win,
+    SDL_GPUDevice *device,
+    SDL_GPUTextureFormat color_format,
+    Uint32 max_quads)
+{
+    SDL_GPUShaderFormat backend_formats = SDL_GetGPUShaderFormats(device);
+    clay_sdl_gpu_shader_data vert_data = {0};
+    clay_sdl_gpu_shader_data frag_data = {0};
+
+    if (backend_formats & SDL_GPU_SHADERFORMAT_SPIRV) {
+        vert_data = (clay_sdl_gpu_shader_data){ clay_vert_spv, clay_vert_spv_size, SDL_GPU_SHADERFORMAT_SPIRV, "main" };
+        frag_data = (clay_sdl_gpu_shader_data){ clay_frag_spv, clay_frag_spv_size, SDL_GPU_SHADERFORMAT_SPIRV, "main" };
+    } else if (backend_formats & SDL_GPU_SHADERFORMAT_MSL) {
+        vert_data = (clay_sdl_gpu_shader_data){ clay_vert_msl, clay_vert_msl_size, SDL_GPU_SHADERFORMAT_MSL, "main0" };
+        frag_data = (clay_sdl_gpu_shader_data){ clay_frag_msl, clay_frag_msl_size, SDL_GPU_SHADERFORMAT_MSL, "main0" };
+    } else if (backend_formats & SDL_GPU_SHADERFORMAT_DXIL) {
+        vert_data = (clay_sdl_gpu_shader_data){ clay_vert_dxil, clay_vert_dxil_size, SDL_GPU_SHADERFORMAT_DXIL, "main" };
+        frag_data = (clay_sdl_gpu_shader_data){ clay_frag_dxil, clay_frag_dxil_size, SDL_GPU_SHADERFORMAT_DXIL, "main" };
+    } else {
+        return false;
+    }
+
+    return clay_sdl_gpu_init_with_shaders(win, device, color_format, vert_data, frag_data, max_quads);
+}
+
+
+bool clay_sdl_gpu_init_with_shaders(
     SDL_Window *win,
     SDL_GPUDevice *device,
     SDL_GPUTextureFormat color_format,

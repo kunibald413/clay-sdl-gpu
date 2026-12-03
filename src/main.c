@@ -20,6 +20,7 @@
 
 #define DEMO_MAX_QUADS (16384)
 #define DEMO_SCROLL_DELTA (0.01f)
+#define DEMO_USE_EMBEDDED_SHADERS (1)
 
 static const Uint32 FONT_ID = 0;
 
@@ -123,7 +124,17 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
 
     SDL_SetGPUSwapchainParameters(state->device, state->window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
 
-    // shaders
+    SDL_GPUTextureFormat swapchain_format = SDL_GetGPUSwapchainTextureFormat(state->device, state->window);
+
+#if DEMO_USE_EMBEDDED_SHADERS 
+    SDL_Log("Default: using embedding shaders");
+    if (!clay_sdl_gpu_init(state->window, state->device, swapchain_format, DEMO_MAX_QUADS)) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "clay_sdl_gpu_init failed");
+        return SDL_APP_FAILURE;
+    }
+#else
+    SDL_Log("loading shaders from file / custom");
+    // shaders from file / custom shaders
     SDL_GPUShaderFormat backend_formats = SDL_GetGPUShaderFormats(state->device);
     clay_sdl_gpu_shader_data vert_data = {0};
     clay_sdl_gpu_shader_data frag_data = {0};
@@ -151,14 +162,14 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     }
 
     // initialize clay sdl gpu Backend
-    SDL_GPUTextureFormat swapchain_format = SDL_GetGPUSwapchainTextureFormat(state->device, state->window);
-    if (!clay_sdl_gpu_init(state->window, state->device, swapchain_format, vert_data, frag_data, DEMO_MAX_QUADS)) {
-        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "clay_sdl_gpu_init failed");
+    if (!clay_sdl_gpu_init_with_shaders(state->window, state->device, swapchain_format, vert_data, frag_data, DEMO_MAX_QUADS)) {
+        SDL_LogError(SDL_LOG_CATEGORY_ERROR, "clay_sdl_gpu_init_with_shaders failed");
         return SDL_APP_FAILURE;
     }
-
     SDL_free((void *)vert_data.code);
     SDL_free((void *)frag_data.code);
+
+#endif // end custom shaders
 
     // load font & image with stb_truetype / stb_image
     if (!clay_sdl_gpu_load_font(FONT_ID, DEMO_FONT_PATH, 24.0f)) {

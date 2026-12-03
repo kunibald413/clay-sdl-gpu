@@ -26,6 +26,8 @@ compile:
 ```bash
 cd shaders
 ./compile_shaders.sh
+# and pack into header
+./pack_shaders.sh
 ```
 
 ## credits
