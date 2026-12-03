@@ -2,6 +2,8 @@
 
 single-header backend and demo for [clay](https://github.com/nicbarker/clay) using the [SDL3 GPU API](https://wiki.libsdl.org/SDL3/CategoryGPU).
 
+("*single-header*" is a lie you also need `clay_sdl_gpu_shaders.h` along with `stb_truetype.h` and `stb_image.h`)
+
 ## build & run
 
 tested on Windows using the **MSYS2 UCRT64** terminal:
