@@ -11,7 +11,7 @@ cat << 'EOF' > "$OUT"
 
 EOF
 
-for filepath in "$COMPILED_DIR"/*.dxil "$COMPILED_DIR"/*.msl "$COMPILED_DIR"/*.spv; do
+for filepath in "$COMPILED_DIR"/*.{dxil,msl,spv}; do
     [ -e "$filepath" ] || continue
 
     filename=$(basename "$filepath")
