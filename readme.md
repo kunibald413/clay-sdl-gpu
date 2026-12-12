@@ -17,7 +17,9 @@ cd clay-sdl-gpu
 ## overview
 
 - `src/clay_sdl_gpu.h` backend (`#define CLAY_SDL_GPU_IMPLEMENTATION`)
-- `src/main.c` demo
+- `src/cui.h` reusable clay ui elements (`cui_*`)
+- `src/cui_showcase.h` cui showcase (`CUI_CreateShowcaseLayout`)
+- `src/main.c` demo (press `Space` to cycle demos)
 
 ## shader
 

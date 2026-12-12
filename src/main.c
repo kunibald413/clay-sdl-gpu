@@ -10,7 +10,11 @@
 #define CLAY_SDL_GPU_IMPLEMENTATION
 #include "clay_sdl_gpu.h"
 
+// https://github.com/nicbarker/clay/blob/e6cc36941ab/examples/shared-layouts/clay-video-demo.c
 #include "clay-video-demo.c"
+
+// cui showcase (cui.h)
+#include "cui_showcase.h"
 
 #include <stdio.h>
 #include <stdbool.h>
@@ -30,7 +34,8 @@ typedef struct app_state {
     SDL_GPUTexture *sample_image;
     void *clay_memory;
     ClayVideoDemo_Data demoData;
-    bool show_demo;
+    // 0 = image demo, 1 = clay video demo, 2 = cui showcase
+    int demo_index; 
 } AppState;
 
 void HandleClayErrors(Clay_ErrorData errorData) {
@@ -82,7 +87,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     if (!state) {
         return SDL_APP_FAILURE;
     }
-    state->show_demo = true;
+    state->demo_index = 0;
     *appstate = state;
 
     SDL_GPUShaderFormat supported_formats =
@@ -210,7 +215,10 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 
         case SDL_EVENT_KEY_UP:
             if (event->key.scancode == SDL_SCANCODE_SPACE) {
-                state->show_demo = !state->show_demo;
+                state->demo_index++;
+                if (state->demo_index > 2) {
+                    state->demo_index = 0;
+                }
             }
             break;
 
@@ -240,8 +248,21 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
         (buttons & SDL_BUTTON_LMASK) != 0
     );
 
-    Clay_RenderCommandArray render_commands = (state->show_demo
-        ? ClayVideoDemo_CreateLayout(&state->demoData)
+    bool is_cui_showcase = state->demo_index == 2;
+
+    if (is_cui_showcase) {
+        static bool prev_down = false;
+        float mouse_x, mouse_y;
+        SDL_MouseButtonFlags buttons = SDL_GetMouseState(&mouse_x, &mouse_y);
+        bool mouse_down = (buttons & SDL_BUTTON_LMASK) != 0;
+        bool released = prev_down && !mouse_down;
+        prev_down = mouse_down;
+        cui_begin_frame(mouse_x, mouse_y, mouse_down, released);
+    }
+
+    Clay_RenderCommandArray render_commands = (
+          (state->demo_index == 1)? ClayVideoDemo_CreateLayout(&state->demoData)
+        : (is_cui_showcase)? CUI_CreateShowcaseLayout(1.0f/60.0f)
         : ClayImageSample_CreateLayout(state->sample_image)
     );
 
