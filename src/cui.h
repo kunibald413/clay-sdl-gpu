@@ -26,6 +26,7 @@
  *   - cui_slider            (horizontal drag slider with optional step & readout)
  *   - cui_stepper           (integer [-][val][+] stepper with min/max clamping)
  *   - cui_checkbox          (toggleable checkbox with label)
+ *   - cui_radio             (single radio option button)
  *   - cui_toggle            (pill on/off toggle switch with optional label)
  *   - cui_listbox           (vertical single-select item list)
  *   - cui_clear_input_events(resets single-frame keyboard & text input flags)
@@ -1483,6 +1484,58 @@ static inline bool cui_checkbox(Clay_ElementId Id, Clay_String Label, bool *Valu
     }
     return Clicked;
 }
+
+
+
+// Single radio option button, returns true on the frame it is clicked
+static inline bool cui_radio(Clay_ElementId Id, Clay_String Label, bool Selected) {
+    bool Over = Clay_PointerOver(Id);
+    if (Over) G_Cui.AnyHovered = true;
+    if (Over && G_Cui.MouseDown && G_Cui.ActiveId == 0) G_Cui.ActiveId = Id.id;
+    bool Clicked = Over && G_Cui.ActiveId == Id.id && G_Cui.MouseReleased;
+
+    Clay_Color OuterBg = Selected ? CUI_COL_BTN_ACTIVE
+                       : Over     ? CUI_COL_BTN_HOVER
+                                  : CUI_COL_PANEL;
+
+    Clay_ElementId CircleId = Clay__HashStringWithOffset(CLAY_STRING("Circle"), 0, Id.id);
+    Clay_ElementId DotId    = Clay__HashStringWithOffset(CLAY_STRING("Dot"),    0, Id.id);
+
+    CLAY(Id, {
+        .layout = {
+            .layoutDirection = CLAY_LEFT_TO_RIGHT,
+            .childGap = 8,
+            .childAlignment = { .y = CLAY_ALIGN_Y_CENTER }
+        }
+    }) {
+        CLAY(CircleId, {
+            .layout = {
+                .sizing = { .width = CLAY_SIZING_FIXED(18), .height = CLAY_SIZING_FIXED(18) },
+                .childAlignment = { .x = CLAY_ALIGN_X_CENTER, .y = CLAY_ALIGN_Y_CENTER }
+            },
+            .backgroundColor = OuterBg,
+            .cornerRadius = CLAY_CORNER_RADIUS(9.0f),
+            .border = { .width = { 1, 1, 1, 1, 0 }, .color = Over ? CUI_COL_TEXT : CUI_COL_BORDER }
+        }) {
+            if (Selected) {
+                CLAY(DotId, {
+                    .layout = { .sizing = { .width = CLAY_SIZING_FIXED(8), .height = CLAY_SIZING_FIXED(8) } },
+                    .backgroundColor = CUI_COL_TEXT,
+                    .cornerRadius = CLAY_CORNER_RADIUS(4.0f)
+                }) {}
+            }
+        }
+        if (Label.length > 0 && Label.chars) {
+            CLAY_TEXT(Label, CLAY_TEXT_CONFIG({
+                .fontId = CUI_FONT_ID,
+                .fontSize = 17,
+                .textColor = CUI_COL_TEXT
+            }));
+        }
+    }
+    return Clicked;
+}
+
 
 
 

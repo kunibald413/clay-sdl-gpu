@@ -143,6 +143,11 @@ static inline void cui_showcase_toggles(float Dt) {
 
     cui_toggle(CLAY_ID("DemoTog1"), CLAY_STRING("Auto-Save"), &TogA);
     cui_toggle(CLAY_ID("DemoTog2"), CLAY_STRING("Compact Layout"), &TogB);
+
+    cui_separator();
+    static int RadioChoice = 0;
+    if (cui_radio(CLAY_ID("DemoRad0"), CLAY_STRING("Alice"),   RadioChoice == 0)) RadioChoice = 0;
+    if (cui_radio(CLAY_ID("DemoRad1"), CLAY_STRING("Jensen Huang"), RadioChoice == 1)) RadioChoice = 1;
 }
 
 static inline void cui_showcase_tabs_cards(float Dt) {
