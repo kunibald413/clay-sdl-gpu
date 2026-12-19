@@ -203,6 +203,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
 
     state->demoData = ClayVideoDemo_Initialize();
 
+    SDL_Log("Press SPACE to cycle demos.");
+
     return SDL_APP_CONTINUE;
 }
 
